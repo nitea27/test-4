@@ -41,6 +41,21 @@ class PostController
     public function update(): void
     {
         $data = json_decode(file_get_contents("php://input"), true);
+            // 🔹 Basic validation
+    if (
+        empty($data['id']) ||
+        empty(trim($data['title'] ?? '')) ||
+        empty(trim($data['content'] ?? ''))
+    ) {
+        $this->jsonResponse(['error' => 'All fields (id, title, content) are required.'], 400);
+        return;
+    }
+
+    // 🔹 Optional: ensure ID is numeric
+    if (!is_numeric($data['id'])) {
+        $this->jsonResponse(['error' => 'Invalid post ID.'], 400);
+        return;
+    }
         $success = $this->post->update($data['id'], $data['title'], $data['content']);
         $this->jsonResponse(['success' => $success]);
     }

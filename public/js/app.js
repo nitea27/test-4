@@ -72,7 +72,23 @@ function renderPagination(total, limit, page) {
 
 function savePost() {
   const id = $("#postId").val();
-  const data = { title: $("#title").val(), content: $("#content").val(), ...(id && { id }) };
+  const title = $("#title").val().trim();
+  const content = $("#content").val().trim();
+
+  // 🔹 Simple validation
+  if (!title) {
+    alert("Title cannot be empty.");
+    $("#title").focus();
+    return;
+  }
+
+  if (!content) {
+    alert("Content cannot be empty.");
+    $("#content").focus();
+    return;
+  }
+
+  const data = { title, content, ...(id && { id }) };
   const action = id ? "update" : "create";
 
   $.ajax({
@@ -80,9 +96,17 @@ function savePost() {
     method: "POST",
     data: JSON.stringify(data),
     contentType: "application/json",
-    success: () => { $("#postModal").modal("hide"); loadPosts(currentPage); }
+    success: () => {
+      $("#postModal").modal("hide");
+      loadPosts(currentPage);
+    },
+    error: (xhr) => {
+      console.error(xhr.responseText);
+      alert("Failed to save post. Please try again.");
+    }
   });
 }
+
 
 function editPost(id, title, content) {
   $("#postId").val(id);
