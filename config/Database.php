@@ -6,22 +6,35 @@ use PDOException;
 
 class Database
 {
-    private string $host = "localhost";
-    private string $db_name = "test_db";
-    private string $username = "root";
-    private string $password = "";
     private ?PDO $conn = null;
+    private array $config;
+
+    public function __construct()
+    {
+        // Load config details from config.php
+        $this->config = require __DIR__ . '/config.php';
+    }
 
     public function connect(): PDO
     {
-        if ($this->conn) return $this->conn;
+        if ($this->conn) {
+            return $this->conn;
+        }
 
         try {
-            $this->conn = new PDO(
-                "mysql:host={$this->host};dbname={$this->db_name};charset=utf8",
-                $this->username,
-                $this->password
+            $dsn = sprintf(
+                "mysql:host=%s;dbname=%s;charset=%s",
+                $this->config['host'],
+                $this->config['db_name'],
+                $this->config['charset']
             );
+
+            $this->conn = new PDO(
+                $dsn,
+                $this->config['username'],
+                $this->config['password']
+            );
+
             $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $this->conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
